@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALID CODE RUNNER v2.0</title>
+  <style>
+    :root {
+      --bg-main: #090d0a;
+      --bg-panel: #101712;
+      --bg-input: #070a08;
+      --neon: #00ff66;
+      --neon-dim: rgba(0, 255, 102, 0.16);
+      --neon-glow: 0 0 14px rgba(0, 255, 102, 0.35);
+      --border: #1e3325;
+      --text-muted: #7aa388;
+      --danger: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      background:
+        radial-gradient(circle at top, rgba(0, 255, 102, 0.08), transparent 45%),
+        var(--bg-main);
+      color: var(--neon);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    #ziko-header {
+      text-align: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--neon);
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--neon-glow);
+    }
+
+    #ziko-header h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      letter-spacing: 1px;
+      font-family: 'Courier New', Courier, monospace;
+      text-shadow: 0 0 12px rgba(0, 255, 102, 0.55);
+    }
+
+    #ziko-header p {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    textarea#code-input {
+      width: 100%;
+      min-height: 300px;
+      resize: vertical;
+      background: var(--bg-input);
+      color: var(--neon);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea#code-input:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px var(--neon-dim);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button,
+    label.file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    button:active,
+    label.file-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-run {
+      background: var(--neon);
+      color: #051109;
+      box-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
+    }
+
+    .btn-run:hover {
+      background: #33ff85;
+      box-shadow: 0 0 20px rgba(0, 255, 102, 0.55);
+    }
+
+    .btn-secondary {
+      background: #16241b;
+      color: var(--neon);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--neon);
+      background: #1b2e22;
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 77, 109, 0.22);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+
+    #preview-area {
+      width: 100%;
+      height: 430px;
+      background: #ffffff;
+      border: 2px solid var(--neon);
+      border-radius: 10px;
+      transition: background-color 0.2s ease;
+    }
+
+    #preview-area.dark-surface {
+      background: #0d0f12;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      #preview-area {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header id="ziko-header">
+      <h1>WALID CODE RUNNER v2.0</h1>
+      <p>made by Walid — اختصار التشغيل السريع: Ctrl + Enter</p>
+    </header>
+
+    <main class="workspace">
+      <section class="card">
+        <div class="card-top">
+          <div class="card-title">💻 محرر الكود</div>
+          <div class="stats" id="code-stats">الأسطر: 1 | الأحرف: 0</div>
+        </div>
+
+        <textarea
+          id="code-input"
+          placeholder="اكتب كود الـ HTML هنا يا وحش... أو ارفع ملف جاهز من تحت"
+          spellcheck="false"
+        ></textarea>
+
+        <div class="controls">
+          <button type="button" class="btn-run" onclick="runCode()">🚀 تشغيل الكود</button>
+
+          <label for="file-input" class="file-btn btn-secondary">📂 استيراد ملف</label>
+          <input id="file-input" type="file" accept=".html,.htm,.txt,.svg,.xml" onchange="importFile(event)" />
+
+          <button type="button" class="btn-secondary" onclick="copyCode()">📋 نسخ الكود</button>
+          <button type="button" class="btn-secondary" onclick="downloadHTML()">💾 تحميل HTML</button>
+          <button type="button" class="btn-danger" onclick="clearCode()">🗑️ مسح</button>
+        </div>
+
+        <div class="status-bar" id="status-bar">جاهز للشغل يا بطل ✨</div>
+      </section>
+
+      <section class="card">
+        <div class="card-top">
+          <div class="card-title">🖥️ منطقة المعاينة المباشرة</div>
+          <button type="button" class="btn-secondary" id="bg-toggle-btn" onclick="togglePreviewBg()">
+            🌓 خلفية داكنة
+          </button>
+        </div>
+
+        <iframe
+          id="preview-area"
+          title="معاينة الكود"
+          sandbox="allow-scripts allow-modals allow-forms allow-popups"
+        ></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const codeInput = document.getElementById('code-input');
+    const previewFrame = document.getElementById('preview-area');
+    const statusBar = document.getElementById('status-bar');
+    const codeStats = document.getElementById('code-stats');
+    const bgToggleBtn = document.getElementById('bg-toggle-btn');
+
+    function updateStats() {
+      const text = codeInput.value;
+      const lines = text.length === 0 ? 1 : text.split('\n').length;
+      const chars = text.length;
+      codeStats.textContent = `الأسطر: ${lines} | الأحرف: ${chars}`;
+    }
+
+    function setStatus(message, isError = false) {
+      statusBar.textContent = message;
+      statusBar.style.color = isError ? '#ff6b85' : '#7aa388';
+    }
+
+    function runCode() {
+      const code = codeInput.value;
+      if (!code.trim()) {
+        setStatus('اكتب أو ارفع كود الأول قبل التشغيل يا مدير!', true);
+        return;
+      }
+
+      // استخدام srcdoc أحدث وأنظف من document.write في المتصفحات الحديثة
+      previewFrame.srcdoc = code;
+      setStatus('تم تشغيل الكود بنجاح ✅');
+    }
+
+    function importFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        codeInput.value = e.target.result || '';
+        updateStats();
+        runCode();
+        setStatus(`تم تحميل الملف "${file.name}" وتشغيله تلقائيًا 📂`);
+      };
+      reader.onerror = function () {
+        setStatus('حصلت مشكلة أثناء قراءة الملف، جرّب ملف تاني.', true);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    async function copyCode() {
+      if (!codeInput.value) {
+        setStatus('مفيش كود يتنسخ أصلاً!', true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(codeInput.value);
+        setStatus('الكود اتنسخ للحافظة، روح الزق براحتك 📋');
+      } catch {
+        codeInput.select();
+        document.execCommand('copy');
+        setStatus('تم نسخ الكود 📋');
+      }
+    }
+
+    function downloadHTML() {
+      if (!codeInput.value.trim()) {
+        setStatus('اكتب كود الأول عشان تحمله كملف HTML!', true);
+        return;
+      }
+
+      const blob = new Blob([codeInput.value], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'walid-code.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setStatus('تم تحميل ملف walid-code.html بنجاح 💾');
+    }
+
+    function clearCode() {
+      codeInput.value = '';
+      previewFrame.srcdoc = '';
+      updateStats();
+      setStatus('تم مسح المحرر والمعاينة 🧹');
+    }
+
+    function togglePreviewBg() {
+      const isDark = previewFrame.classList.toggle('dark-surface');
+      bgToggleBtn.textContent = isDark ? '☀️ خلفية بيضاء' : '🌓 خلفية داكنة';
+    }
+
+    codeInput.addEventListener('input', updateStats);
+
+    codeInput.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+      }
+    });
+
+    updateStats();
+  </script>
+</body>
+</html>
